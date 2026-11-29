@@ -1,20 +1,20 @@
-package lswitch
+package light
 
 import (
 	"context"
 	"errors"
 	// "fmt"
+	. "github.com/zerosign/fsm"
 	"log/slog"
 	"testing"
-	. "github.com/zerosign/fsm"
 )
 
 func testStep(
 	ctx context.Context,
 	r *Runner[LightSwitch],
-	state switchState,
-	event switchEvent,
-) (switchState, error) {
+	state lightState,
+	event lightEvent,
+) (lightState, error) {
 
 	switch s := state.(type) {
 	case Off:
@@ -30,8 +30,6 @@ func testStep(
 	}
 
 	return state, Invalid
-
-	// return state, fmt.Errorf("%w: %T + %T", Invalid, state, event)
 }
 
 func TestSampleSwitch(t *testing.T) {
@@ -43,13 +41,23 @@ func TestSampleSwitch(t *testing.T) {
 		},
 	})
 
-	stateOn, err := runner.Apply(t.Context(), Off{}, ToggleOn{Scale: 10}, TurnOn)
+	stateOn, err := runner.Apply(
+		t.Context(),
+		Off{},
+		ToggleOn{Scale: 10},
+		TurnOn,
+	)
 
 	if err != nil {
 		t.Error(err)
 	}
 
-	stateOff, err := runner.Apply(t.Context(), stateOn, ToggleOff{}, TurnOff)
+	stateOff, err := runner.Apply(
+		t.Context(),
+		stateOn,
+		ToggleOff{},
+		TurnOff,
+	)
 
 	if err != nil {
 		t.Error(err)
@@ -58,8 +66,13 @@ func TestSampleSwitch(t *testing.T) {
 	_ = stateOff
 }
 
-type switchState interface{ isSwitchState() }
-type switchEvent interface{ isSwitchEvent() }
+type lightState interface {
+	isSwitchState()
+}
+
+type lightEvent interface {
+	isSwitchEvent()
+}
 
 func (Off) isSwitchState() {}
 func (On) isSwitchState()  {}

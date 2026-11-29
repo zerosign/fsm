@@ -1,11 +1,13 @@
-package lswitch
+package light
 
-import "context"
-
-import . "github.com/zerosign/fsm"
+import (
+	"context"
+	. "github.com/zerosign/fsm"
+)
 
 // states
 type Off struct{}
+
 type On struct {
 	Scale int
 }
@@ -18,12 +20,12 @@ type ToggleOff struct{}
 type LightSwitch struct {
 	Log func(context.Context, string) error
 }
-//
-// var LightSwitchFlow = func() *Flow[State, Event, System] {
-// 	return nil
-// }()
 
-func TurnOn(ctx context.Context, state Off, event ToggleOn) (Outcome[On, LightSwitch], error) {
+func TurnOn(
+	ctx context.Context,
+	state Off,
+	event ToggleOn,
+) (Outcome[On, LightSwitch], error) {
 
 	if event.Scale <= 0 || event.Scale > 100 {
 		return Outcome[On, LightSwitch]{}, Reject(state, event, InvalidBrightness)
@@ -39,7 +41,11 @@ func TurnOn(ctx context.Context, state Off, event ToggleOn) (Outcome[On, LightSw
 	return Pure(next, logEff), nil
 }
 
-func TurnOff(ctx context.Context, state On, event ToggleOff) (Outcome[Off, LightSwitch], error) {
+func TurnOff(
+	ctx context.Context,
+	state On,
+	event ToggleOff,
+) (Outcome[Off, LightSwitch], error) {
 
 	logEff := func(ctx context.Context, system LightSwitch) error {
 		// return system.Log(ctx, fmt.Sprintf("light turned off (was %d%%)", state.Scale))
@@ -48,4 +54,3 @@ func TurnOff(ctx context.Context, state On, event ToggleOff) (Outcome[Off, Light
 
 	return Pure(Off{}, logEff), nil
 }
-

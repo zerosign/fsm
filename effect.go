@@ -33,7 +33,6 @@ func WithRetry[System any](
 			}
 			
 			select {
-		
 			case <- ctx.Done():
 				return ctx.Err()
 

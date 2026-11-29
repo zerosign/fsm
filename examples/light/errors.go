@@ -1,4 +1,4 @@
-package lswitch
+package light
 
 import "errors"
 
