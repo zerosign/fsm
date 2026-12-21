@@ -25,11 +25,15 @@ func (r *Runner[System]) Apply[From, Event, To any](
 		return zero, err 
 	}
 
-	for _, fx := range out.Fs {
+	for idx, fx := range out.Fs {
 		if err := fx(ctx, r.sys); err != nil {
-			return out.State, err 
+			return out.State, &EffectError[To]{
+				State: out.State,
+				Index: idx,
+				Cause: err,
+			}
 		}
 	}
 
-	return out.State, err
+	return out.State, nil
 }

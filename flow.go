@@ -1,6 +1,9 @@
 package fsm
 
-import "context"
+import (
+	"context"
+	"errors"
+)
 
 type rule[State, Event, System any] func(
 	context.Context,
@@ -37,8 +40,13 @@ func Append[S, E, From, Event, To, System any](
 		)
 
 		if err != nil {
+			if errors.Is(err, Failed) {
+				if nextS, ok := any(next).(S); ok {
+					return nextS, true, err
+				}
+			}
 			var zero S
-			return zero, false, nil
+			return zero, true, err
 		}
 
 		return any(next).(S), true, nil
@@ -51,7 +59,7 @@ func (f *Flow[State, Event, System]) Step(
 	state State,
 	event Event,
 ) (State, error) {
-
+	
 	for _, match := range f.rules {
 		if next, ok, err := match(ctx, r, state, event); ok {
 			return next, err

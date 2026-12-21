@@ -52,13 +52,13 @@ func Parallize[System any](
 }
 
 func Fold[State, Event any](
-	ctx context.Context, 
-	initial State, 
+	ctx context.Context,
+	initial State,
 	events iter.Seq[Event],
 	step func(context.Context, State, Event) (State, error),
 ) iter.Seq2[State, error] {
 	return func(yield func(State, error) bool) {
-		curr := initial 
+		curr := initial
 
 		for ev := range events {
 			next, err := step(ctx, curr, ev)
@@ -67,7 +67,7 @@ func Fold[State, Event any](
 				return
 			}
 
-			curr = next 
+			curr = next
 			if !yield(curr, nil) {
 				return
 			}
