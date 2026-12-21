@@ -37,4 +37,3 @@ func Noop[State, System any](current State) Outcome[State, System] {
 	}
 }
 
-
