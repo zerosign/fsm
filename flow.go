@@ -59,7 +59,14 @@ func (f *Flow[State, Event, System]) Step(
 	state State,
 	event Event,
 ) (State, error) {
-	
+
+	// NOTE: we just use loop in rules in here for matching since the
+	// transitions are rarely go beyond 100 transitions, I think normally it can
+	// reach out to 20-30 but at that time it should be below 200ns/op overall
+	// so having map[_]_ where we should resort onto reflect would not
+	// necessarily. Technically, this won't ever be bottleneck of the overall
+	// systems.
+	//
 	for _, match := range f.rules {
 		if next, ok, err := match(ctx, r, state, event); ok {
 			return next, err
