@@ -6,19 +6,41 @@ import (
 )
 
 // states
+type LightState interface {
+	isSwitchState()
+}
+
 type Off struct{}
 
 type On struct {
 	Scale int
 }
 
+func (Off) isSwitchState() {}
+func (On) isSwitchState()  {}
+
 // events / actions
+type LightEvent interface {
+	isSwitchEvent()
+}
+
 type ToggleOn struct{ Scale int }
 type ToggleOff struct{}
+
+func (ToggleOn) isSwitchEvent()  {}
+func (ToggleOff) isSwitchEvent() {}
 
 // systems/envs
 type LightSwitch struct {
 	Log func(context.Context, string) error
+}
+
+// NewLightSpec wires the light switch Flow alongside static transition metadata.
+func NewLightSpec() *Spec[LightState, LightEvent, LightSwitch] {
+	sp := NewSpec[LightState, LightEvent, LightSwitch](nil)
+	Register(sp, TurnOn)
+	Register(sp, TurnOff)
+	return sp
 }
 
 func TurnOn(
